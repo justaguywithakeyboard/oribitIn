@@ -232,6 +232,7 @@ export function CreateTeamForm({ skillNames }: { skillNames: string[] }) {
                       type="button"
                       variant="ghost"
                       size="icon"
+                      aria-label="Remove open role"
                       className="sm:col-span-1"
                       disabled={roles.length === 1}
                       onClick={() => setRoles((prev) => prev.filter((_, i) => i !== idx))}

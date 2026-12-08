@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest"
 
+import { rankPostsForStudent, rankResourcesForStudent } from "@/lib/matching/feed-matcher"
 import { rankMentorsForStudent, scoreMentorMatch } from "@/lib/matching/mentor-matcher"
 import { scorePeerMatch } from "@/lib/matching/peer-matcher"
-import { rankTeamsForStudent } from "@/lib/matching/team-matcher"
-import type { MatchProfile, MatchTeam } from "@/lib/matching/types"
+import { rankTeamsForStudent, scoreTeammateListingForTeam } from "@/lib/matching/team-matcher"
+import type { MatchPost, MatchProfile, MatchResource, MatchTeam, MatchTeammateListing } from "@/lib/matching/types"
 
 const snehaFirstYear: MatchProfile = {
   id: "u-sneha",
@@ -58,12 +59,31 @@ const rohanSecondYearMentor: MatchProfile = {
   ],
 }
 
+const juniorMentorToSenior: MatchProfile = {
+  ...rohanSecondYearMentor,
+  id: "u-junior-mentor",
+  username: "junior-mentor",
+  academic_year: 2,
+}
+
+const thirdYearLearner: MatchProfile = {
+  ...snehaFirstYear,
+  id: "u-third-year",
+  academic_year: 3,
+}
+
 const fullCapacityMentor: MatchProfile = {
   ...rohanSecondYearMentor,
   id: "u-full",
   username: "full-mentor",
   mentor_capacity: 2,
   active_mentee_count: 2,
+}
+
+const hiddenMentor: MatchProfile = {
+  ...rohanSecondYearMentor,
+  id: "u-hidden",
+  visibility: "hidden",
 }
 
 describe("Rule-based matching engine", () => {
@@ -76,8 +96,16 @@ describe("Rule-based matching engine", () => {
     expect(result!.reasons.some((r) => r.label.includes("Hackathons"))).toBe(true)
   })
 
-  it("excludes mentors at full capacity or blocked users", () => {
+  it("allows lower-year skilled mentors to mentor upper-year students", () => {
+    const result = scoreMentorMatch(thirdYearLearner, juniorMentorToSenior)
+    expect(result).not.toBeNull()
+    expect(result!.reasons.some((r) => r.code === "teach_learn_overlap")).toBe(true)
+  })
+
+  it("excludes mentors at full capacity, hidden profiles, self, and blocked users", () => {
     expect(scoreMentorMatch(snehaFirstYear, fullCapacityMentor)).toBeNull()
+    expect(scoreMentorMatch(snehaFirstYear, hiddenMentor)).toBeNull()
+    expect(scoreMentorMatch(rohanSecondYearMentor, rohanSecondYearMentor)).toBeNull()
     expect(
       rankMentorsForStudent(snehaFirstYear, [rohanSecondYearMentor], {
         blockedUserIds: new Set(["u-rohan"]),
@@ -91,7 +119,7 @@ describe("Rule-based matching engine", () => {
     expect(peerResult!.reasons.length).toBeGreaterThan(0)
   })
 
-  it("ranks open teams matching student skills and interests", () => {
+  it("ranks open teams and scores teammate listings with clear role reasons", () => {
     const team: MatchTeam = {
       id: "t-1",
       leader_id: "u-rohan",
@@ -113,5 +141,60 @@ describe("Rule-based matching engine", () => {
     const ranked = rankTeamsForStudent(snehaFirstYear, [team])
     expect(ranked).toHaveLength(1)
     expect(ranked[0].reasons.some((r) => r.code === "open_role_fit")).toBe(true)
+
+    const listing: MatchTeammateListing = {
+      id: "tl-1",
+      profile_id: "u-sneha",
+      headline: "Python builder looking for hackathon team",
+      bio: "Ready for SIH",
+      preferred_categories: ["hackathon"],
+      skills: ["Python", "Git"],
+      preferred_roles: ["ML Engineer"],
+      availability: "Weekends",
+    }
+    const listingScore = scoreTeammateListingForTeam(team, listing)
+    expect(listingScore.score).toBeGreaterThan(0)
+    expect(listingScore.reasons.some((r) => r.code === "listing_skills_match")).toBe(true)
+  })
+
+  it("ranks community posts and resources by tags and department relevance", () => {
+    const posts: MatchPost[] = [
+      {
+        id: "p1",
+        title: "Hackathon guide",
+        category: "hackathons",
+        tags: ["react", "hackathons"],
+        upvotes_count: 8,
+        comments_count: 2,
+        created_at: new Date().toISOString(),
+      },
+      {
+        id: "p2",
+        title: "Unrelated post",
+        category: "general",
+        tags: ["misc"],
+        upvotes_count: 0,
+        comments_count: 0,
+        created_at: new Date().toISOString(),
+      },
+    ]
+    const rankedPosts = rankPostsForStudent(snehaFirstYear, posts, 2)
+    expect(rankedPosts[0].item.id).toBe("p1")
+    expect(rankedPosts[0].reasons.length).toBeGreaterThan(0)
+
+    const resources: MatchResource[] = [
+      {
+        id: "r1",
+        title: "AIML Python Roadmap",
+        resource_type: "roadmap",
+        category: "AI",
+        tags: ["python"],
+        department_relevance: ["AIML"],
+        bookmarks_count: 5,
+        created_at: new Date().toISOString(),
+      },
+    ]
+    const rankedRes = rankResourcesForStudent(snehaFirstYear, resources, 2)
+    expect(rankedRes[0].reasons.some((r) => r.code === "dept_relevant")).toBe(true)
   })
 })

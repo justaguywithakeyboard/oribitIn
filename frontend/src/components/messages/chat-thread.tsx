@@ -289,6 +289,7 @@ export function ChatThread({
             variant="ghost"
             size="icon-sm"
             className="lg:hidden"
+            aria-label="Back to messages"
             render={<Link href="/messages" />}
             nativeButton={false}
           >

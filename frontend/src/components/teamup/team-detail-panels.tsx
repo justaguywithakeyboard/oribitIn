@@ -357,6 +357,7 @@ export function TeamLeaderControls({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
+                    aria-label={`Remove ${lnk.label}`}
                     onClick={() => removeTeamLinkAction(teamId, idx)}
                   >
                     <Trash2Icon />
