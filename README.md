@@ -60,7 +60,7 @@ Required variables:
 cd backend
 pnpm dlx supabase login
 pnpm dlx supabase link --project-ref <your-project-ref>
-pnpm dlx supabase db push
+pnpm dlx supabase db push --remote
 ```
 
 ### 3. Configure Auth (Google, GitHub & Demo Email)
