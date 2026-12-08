@@ -8,6 +8,15 @@ export async function GET(request: NextRequest) {
   const rawNext = searchParams.get("next") ?? "/dashboard"
   const next = rawNext.startsWith("/") ? rawNext : "/dashboard"
 
+  const forwardedHost = request.headers.get("x-forwarded-host")
+  const forwardedProto = request.headers.get("x-forwarded-proto") ?? "https"
+  const redirectOrigin =
+    process.env.NODE_ENV === "development"
+      ? origin
+      : forwardedHost
+        ? `${forwardedProto}://${forwardedHost}`
+        : process.env.NEXT_PUBLIC_SITE_URL || origin
+
   if (code) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
@@ -25,13 +34,13 @@ export async function GET(request: NextRequest) {
           .maybeSingle()
 
         if (!profile?.onboarding_completed) {
-          return NextResponse.redirect(`${origin}/onboarding`)
+          return NextResponse.redirect(`${redirectOrigin}/onboarding`)
         }
       }
 
-      return NextResponse.redirect(`${origin}${next}`)
+      return NextResponse.redirect(`${redirectOrigin}${next}`)
     }
   }
 
-  return NextResponse.redirect(`${origin}/login?error=oauth_callback_failed`)
+  return NextResponse.redirect(`${redirectOrigin}/login?error=oauth_callback_failed`)
 }
