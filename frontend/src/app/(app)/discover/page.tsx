@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { requireAuthenticatedProfile } from "@/lib/auth/session"
+import { getSkillsCatalog } from "@/lib/data/catalogs"
 import { enrichProfiles, getBlockedUserIds } from "@/lib/data/profiles"
 import { scorePeerMatch } from "@/lib/matching/peer-matcher"
 import { createClient } from "@/lib/supabase/server"
@@ -48,8 +49,8 @@ async function DiscoverContent({
   const parsedYear =
     filters.year !== "all" && /^[1-4]$/.test(filters.year) ? [Number(filters.year)] : null
 
-  const [{ data: skillsCatalog }, { data: rpcRows }, blockedIds] = await Promise.all([
-    supabase.from("skills_catalog").select("slug, name").order("name"),
+  const [skillsCatalog, { data: rpcRows }, blockedIds] = await Promise.all([
+    getSkillsCatalog(),
     supabase.rpc("search_profiles", {
       p_search: filters.q || null,
       p_departments: filters.dept !== "all" ? [filters.dept] : null,
@@ -62,18 +63,16 @@ async function DiscoverContent({
     getBlockedUserIds(userId),
   ])
 
-  const ids = (rpcRows ?? []).map((r) => r.id)
+  const ids = (rpcRows ?? []).map((r) => r.id).filter((id) => id !== userId)
   const { data: fullCandidateRows } =
     ids.length > 0
       ? await supabase.from("profiles").select("*").in("id", ids)
       : { data: [] as ProfileRow[] }
 
-  const [viewerEnriched, enrichedCandidates] = await Promise.all([
-    enrichProfiles([viewerRaw]),
-    enrichProfiles(fullCandidateRows ?? []),
+  const [viewer, ...enrichedCandidates] = await enrichProfiles([
+    viewerRaw,
+    ...(fullCandidateRows ?? []),
   ])
-
-  const viewer = viewerEnriched[0]
   const scored = enrichedCandidates
     .map((candidate) => scorePeerMatch(viewer, candidate, blockedIds))
     .filter((m): m is NonNullable<typeof m> => m !== null)

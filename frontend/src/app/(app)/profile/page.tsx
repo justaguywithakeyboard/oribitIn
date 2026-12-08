@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import { ProfileEditor } from "@/components/profiles/profile-editor"
 import { Skeleton } from "@/components/ui/skeleton"
 import { requireAuthenticatedProfile } from "@/lib/auth/session"
+import { getInterestsCatalog, getSkillsCatalog } from "@/lib/data/catalogs"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = {
@@ -15,15 +16,15 @@ async function ProfilePageContent() {
   const supabase = await createClient()
 
   const [
-    { data: skillsCatalog },
-    { data: interestsCatalog },
+    skillsCatalog,
+    interestsCatalog,
     { data: mySkills },
     { data: myInterests },
     { data: projects },
     { data: blockRows },
   ] = await Promise.all([
-    supabase.from("skills_catalog").select("id, slug, name, category").order("name"),
-    supabase.from("interests_catalog").select("id, slug, name").order("name"),
+    getSkillsCatalog(),
+    getInterestsCatalog(),
     supabase.from("profile_skills").select("skill_id, intent").eq("profile_id", userId),
     supabase.from("profile_interests").select("interest_id").eq("profile_id", userId),
     supabase

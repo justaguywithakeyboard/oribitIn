@@ -5,6 +5,7 @@ import { CompassIcon } from "lucide-react"
 
 import { OnboardingWizard } from "@/components/auth/onboarding-wizard"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getInterestsCatalog, getSkillsCatalog } from "@/lib/data/catalogs"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = {
@@ -21,14 +22,14 @@ async function OnboardingContent() {
     redirect("/login")
   }
 
-  const [{ data: profile }, { data: skills }, { data: interests }] = await Promise.all([
+  const [{ data: profile }, skills, interests] = await Promise.all([
     supabase
       .from("profiles")
       .select("full_name, username, github_url, onboarding_completed")
       .eq("id", user.id)
       .maybeSingle(),
-    supabase.from("skills_catalog").select("id, slug, name, category").order("name"),
-    supabase.from("interests_catalog").select("id, slug, name").order("name"),
+    getSkillsCatalog(),
+    getInterestsCatalog(),
   ])
 
   if (profile?.onboarding_completed) {
@@ -42,7 +43,7 @@ async function OnboardingContent() {
         username: profile?.username ?? `student-${user.id.slice(0, 6)}`,
         github_url: profile?.github_url ?? null,
       }}
-      skills={skills ?? []}
+      skills={skills}
       interests={interests ?? []}
     />
   )

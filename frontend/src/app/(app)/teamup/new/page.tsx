@@ -7,19 +7,17 @@ import { CreateTeamForm } from "@/components/teamup/create-team-form"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { requireAuthenticatedProfile } from "@/lib/auth/session"
-import { createClient } from "@/lib/supabase/server"
+import { getSkillsCatalog } from "@/lib/data/catalogs"
 
 export const metadata: Metadata = {
   title: "Create Team",
 }
 
 async function NewTeamContent() {
-  await requireAuthenticatedProfile()
-  const supabase = await createClient()
-  const { data: skillsCatalog } = await supabase
-    .from("skills_catalog")
-    .select("id, name, category")
-    .order("name")
+  const [, skillsCatalog] = await Promise.all([
+    requireAuthenticatedProfile(),
+    getSkillsCatalog(),
+  ])
 
   return (
     <div className="flex flex-col gap-4">
@@ -29,7 +27,7 @@ async function NewTeamContent() {
           Back to TeamUp
         </Button>
       </div>
-      <CreateTeamForm skills={skillsCatalog ?? []} />
+      <CreateTeamForm skills={skillsCatalog} />
     </div>
   )
 }

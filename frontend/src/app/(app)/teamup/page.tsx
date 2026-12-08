@@ -30,6 +30,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { requireAuthenticatedProfile } from "@/lib/auth/session"
+import { getSkillsCatalog } from "@/lib/data/catalogs"
 import { enrichProfiles, getBlockedUserIds } from "@/lib/data/profiles"
 import { scoreTeamMatch } from "@/lib/matching/team-matcher"
 import type { MatchTeam } from "@/lib/matching/types"
@@ -57,7 +58,7 @@ async function TeamUpContent({
 
   const [
     blockedIds,
-    { data: skillsCatalog },
+    skillsCatalog,
     { data: teamRpcRows },
     { data: listingRpcRows },
     { data: myMemberships },
@@ -65,7 +66,7 @@ async function TeamUpContent({
     { data: myListing },
   ] = await Promise.all([
     getBlockedUserIds(userId),
-    supabase.from("skills_catalog").select("id, name, category").order("name"),
+    getSkillsCatalog(),
     supabase.rpc("search_teams", {
       p_search: params.q || null,
       p_categories: catFilter,

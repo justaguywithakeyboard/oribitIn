@@ -26,6 +26,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { requireAuthenticatedProfile } from "@/lib/auth/session"
+import { getSkillsCatalog } from "@/lib/data/catalogs"
 import { enrichProfiles, getBlockedUserIds } from "@/lib/data/profiles"
 import { rankMentorsForStudent } from "@/lib/matching/mentor-matcher"
 import { createClient } from "@/lib/supabase/server"
@@ -53,13 +54,13 @@ async function MentorshipContent({
 
   const [
     blockedIds,
-    { data: skillsCatalog },
+    skillsCatalog,
     { data: mentorRpcRows },
     { data: requestRows },
     { data: connectionRows },
   ] = await Promise.all([
     getBlockedUserIds(userId),
-    supabase.from("skills_catalog").select("slug, name").order("name"),
+    getSkillsCatalog(),
     supabase.rpc("search_profiles", {
       p_search: params.q || null,
       p_departments: params.dept !== "all" ? [params.dept] : null,

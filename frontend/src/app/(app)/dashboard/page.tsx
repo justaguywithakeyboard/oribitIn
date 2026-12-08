@@ -75,12 +75,14 @@ async function DashboardContent() {
       .select("id, mentor_id, mentee_id")
       .or(`mentor_id.eq.${userId},mentee_id.eq.${userId}`)
       .eq("status", "active"),
-    supabase
-      .from("teams")
-      .select("*")
-      .eq("recruitment_status", "open")
-      .order("created_at", { ascending: false })
-      .limit(24),
+    supabase.rpc("search_teams", {
+      p_search: null,
+      p_categories: null,
+      p_skills: null,
+      p_only_open: true,
+      p_limit: 24,
+      p_offset: 0,
+    }),
     supabase.from("team_members").select("team_id").eq("profile_id", userId),
     supabase.rpc("get_community_posts", { p_sort: "top", p_limit: 12, p_offset: 0 }),
     supabase
@@ -96,11 +98,10 @@ async function DashboardContent() {
       .eq("is_read", false),
   ])
 
-  const [viewerEnrichedList, candidateEnriched] = await Promise.all([
-    enrichProfiles([viewerRaw]),
-    enrichProfiles(candidateRows ?? []),
+  const [viewer, ...candidateEnriched] = await enrichProfiles([
+    viewerRaw,
+    ...(candidateRows ?? []),
   ])
-  const viewer = viewerEnrichedList[0]
 
   const existingOrPendingMentorIds = new Set<string>()
   let incomingRequestsCount = 0
@@ -119,17 +120,6 @@ async function DashboardContent() {
     3
   )
 
-  const teamIds = (teamRows ?? []).map((t) => t.id)
-  const { data: teamMemberCounts } =
-    teamIds.length > 0
-      ? await supabase.from("team_members").select("team_id").in("team_id", teamIds)
-      : { data: [] }
-
-  const countMap = new Map<string, number>()
-  for (const tm of teamMemberCounts ?? []) {
-    countMap.set(tm.team_id, (countMap.get(tm.team_id) ?? 0) + 1)
-  }
-
   const matchTeams: MatchTeam[] = (teamRows ?? []).map((t) => ({
     id: t.id,
     leader_id: t.leader_id,
@@ -143,7 +133,7 @@ async function DashboardContent() {
       ? (t.open_roles as MatchTeam["open_roles"])
       : [],
     max_members: t.max_members,
-    member_count: countMap.get(t.id) ?? 1,
+    member_count: Number(t.member_count ?? 1),
     recruitment_status: t.recruitment_status,
     target_years: t.target_years,
     cross_department_open: t.cross_department_open,

@@ -1,10 +1,13 @@
+import { cache } from "react"
+
+import { getInterestsCatalog, getSkillsCatalog } from "@/lib/data/catalogs"
 import type { MatchProfile, SkillEntry } from "@/lib/matching/types"
 import { createClient } from "@/lib/supabase/server"
 import type { Database } from "@/types/database"
 
 type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"]
 
-export async function getBlockedUserIds(viewerId: string): Promise<Set<string>> {
+export const getBlockedUserIds = cache(async (viewerId: string): Promise<Set<string>> => {
   const supabase = await createClient()
   const { data } = await supabase
     .from("user_blocks")
@@ -17,7 +20,7 @@ export async function getBlockedUserIds(viewerId: string): Promise<Set<string>> 
     if (row.blocked_id !== viewerId) set.add(row.blocked_id)
   }
   return set
-}
+})
 
 export async function enrichProfiles(rows: ProfileRow[]): Promise<MatchProfile[]> {
   if (rows.length === 0) return []
@@ -26,9 +29,9 @@ export async function enrichProfiles(rows: ProfileRow[]): Promise<MatchProfile[]
 
   const [
     { data: skillRows },
-    { data: skillsCatalog },
+    skillsCatalog,
     { data: interestRows },
-    { data: interestsCatalog },
+    interestsCatalog,
     { data: projectRows },
     { data: connectionRows },
   ] = await Promise.all([
@@ -36,12 +39,12 @@ export async function enrichProfiles(rows: ProfileRow[]): Promise<MatchProfile[]
       .from("profile_skills")
       .select("profile_id, skill_id, intent, proficiency")
       .in("profile_id", ids),
-    supabase.from("skills_catalog").select("id, slug, name, category"),
+    getSkillsCatalog(),
     supabase
       .from("profile_interests")
       .select("profile_id, interest_id")
       .in("profile_id", ids),
-    supabase.from("interests_catalog").select("id, slug, name"),
+    getInterestsCatalog(),
     supabase.from("profile_projects").select("profile_id").in("profile_id", ids),
     supabase
       .from("mentorship_connections")
@@ -50,8 +53,8 @@ export async function enrichProfiles(rows: ProfileRow[]): Promise<MatchProfile[]
       .eq("status", "active"),
   ])
 
-  const skillMap = new Map((skillsCatalog ?? []).map((s) => [s.id, s]))
-  const interestMap = new Map((interestsCatalog ?? []).map((i) => [i.id, i]))
+  const skillMap = new Map(skillsCatalog.map((s) => [s.id, s]))
+  const interestMap = new Map(interestsCatalog.map((i) => [i.id, i]))
 
   const skillsByProfile = new Map<string, SkillEntry[]>()
   for (const sr of skillRows ?? []) {
