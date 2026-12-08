@@ -30,11 +30,16 @@ function redirectWithCookies(url: URL, sourceResponse: NextResponse) {
 }
 
 export async function updateSession(request: NextRequest) {
-  // Skip auth/DB overhead on Next.js RSC hover/link prefetches; Server Components still enforce auth.
-  if (
+  const pathname = request.nextUrl.pathname
+  const isHomePage = pathname === "/"
+  const isAuthPage = AUTH_ROUTES.some((route) => pathname.startsWith(route))
+  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+
+  // Skip auth/DB overhead on Next.js RSC prefetches for protected routes; Server Components still enforce auth.
+  const isPrefetch =
     request.headers.get("next-router-prefetch") === "1" ||
     request.headers.get("purpose") === "prefetch"
-  ) {
+  if (isPrefetch && isProtected) {
     return NextResponse.next({ request })
   }
 
@@ -44,10 +49,6 @@ export async function updateSession(request: NextRequest) {
   if (!url || !anonKey) {
     return NextResponse.next({ request })
   }
-
-  const pathname = request.nextUrl.pathname
-  const isAuthPage = AUTH_ROUTES.some((route) => pathname.startsWith(route))
-  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))
 
   let supabaseResponse = NextResponse.next({ request })
 
@@ -85,11 +86,18 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse
   }
 
-  if (isAuthPage || isProtected) {
+  if (isHomePage || isAuthPage || isProtected) {
     const hasOnboardedCookie = request.cookies.get(ONBOARDED_COOKIE)?.value === userId
+
+    if (hasOnboardedCookie && (isHomePage || isAuthPage)) {
+      const dashboardUrl = request.nextUrl.clone()
+      dashboardUrl.pathname = "/dashboard"
+      return redirectWithCookies(dashboardUrl, supabaseResponse)
+    }
+
     const needsRoleCheck = pathname.startsWith("/moderation")
     const needsProfileLookup =
-      !hasOnboardedCookie || needsRoleCheck || pathname.startsWith("/onboarding") || isAuthPage
+      !hasOnboardedCookie || needsRoleCheck || pathname.startsWith("/onboarding")
 
     if (needsProfileLookup) {
       const { data: profile } = await supabase
@@ -117,7 +125,7 @@ export async function updateSession(request: NextRequest) {
         return redirectWithCookies(onboardingUrl, supabaseResponse)
       }
 
-      if (onboarded && (pathname.startsWith("/onboarding") || isAuthPage)) {
+      if (onboarded && (pathname.startsWith("/onboarding") || isAuthPage || isHomePage)) {
         const dashboardUrl = request.nextUrl.clone()
         dashboardUrl.pathname = "/dashboard"
         return redirectWithCookies(dashboardUrl, supabaseResponse)
