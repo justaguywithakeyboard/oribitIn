@@ -65,7 +65,7 @@ async function TeamUpContent({
     { data: myListing },
   ] = await Promise.all([
     getBlockedUserIds(userId),
-    supabase.from("skills_catalog").select("name").order("name"),
+    supabase.from("skills_catalog").select("id, name, category").order("name"),
     supabase.rpc("search_teams", {
       p_search: params.q || null,
       p_categories: catFilter,
@@ -149,7 +149,6 @@ async function TeamUpContent({
       : { data: [] }
 
   const myTeamMap = new Map((myTeamDetails ?? []).map((t) => [t.id, t]))
-  const skillNames = (skillsCatalog ?? []).map((s) => s.name)
   const defaultTab =
     params.tab === "teammates" || params.tab === "mine" ? params.tab : "teams"
 
@@ -164,7 +163,7 @@ async function TeamUpContent({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <TeammateListingDialog existing={myListing} skillNames={skillNames} />
+          <TeammateListingDialog existing={myListing} skills={skillsCatalog ?? []} />
           <Button size="sm" render={<Link href="/teamup/new" />} nativeButton={false}>
             <PlusIcon data-icon="inline-start" />
             Create Team

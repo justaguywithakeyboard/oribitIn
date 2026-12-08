@@ -64,9 +64,9 @@ async function AuthenticatedAppShell({ children }: { children: React.ReactNode }
         unreadMessages={unreadMessages}
         unreadNotifications={unreadNotifications ?? 0}
       />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <TopBar profile={profile} unreadNotifications={unreadNotifications ?? 0} />
-        <main className="flex flex-1 flex-col gap-6 p-4 md:p-6">{children}</main>
+        <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   )

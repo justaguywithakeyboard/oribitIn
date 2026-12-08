@@ -5,6 +5,10 @@ import { CheckIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 
 import { deleteTeammateListingAction, upsertTeammateListingAction } from "@/actions/teamup"
+import {
+  CategorizedSkillPicker,
+  type SkillCatalogItem,
+} from "@/components/profiles/categorized-picker"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -36,10 +40,10 @@ type ExistingListing = {
 
 export function TeammateListingDialog({
   existing,
-  skillNames,
+  skills,
 }: {
   existing?: ExistingListing | null
-  skillNames: string[]
+  skills: SkillCatalogItem[]
 }) {
   const [open, setOpen] = React.useState(false)
   const [headline, setHeadline] = React.useState(existing?.headline ?? "")
@@ -164,23 +168,13 @@ export function TeammateListingDialog({
             </Field>
             <Field>
               <FieldLabel>Your Skills</FieldLabel>
-              <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto rounded-lg border p-2.5">
-                {skillNames.map((skill) => {
-                  const active = selectedSkills.includes(skill)
-                  return (
-                    <Button
-                      key={skill}
-                      type="button"
-                      size="xs"
-                      variant={active ? "default" : "outline"}
-                      onClick={() => toggleSkill(skill)}
-                    >
-                      {active && <CheckIcon data-icon="inline-start" />}
-                      {skill}
-                    </Button>
-                  )
-                })}
-              </div>
+              <CategorizedSkillPicker
+                skills={skills}
+                selectedKeys={selectedSkills}
+                keyBy="name"
+                onToggle={toggleSkill}
+                maxHeightClass="max-h-52"
+              />
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field>

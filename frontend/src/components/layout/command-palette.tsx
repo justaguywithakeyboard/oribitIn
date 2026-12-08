@@ -57,14 +57,14 @@ export function CommandPalette() {
         type="button"
         variant="outline"
         size="sm"
-        className="w-full max-w-xs justify-between text-muted-foreground"
+        className="min-w-0 max-w-xs flex-1 shrink justify-between text-muted-foreground"
         onClick={() => setOpen(true)}
       >
-        <span className="flex items-center gap-2 truncate">
+        <span className="flex min-w-0 items-center gap-2">
           <SearchIcon data-icon="inline-start" />
           <span className="truncate">Search PESCE peers, teams, posts...</span>
         </span>
-        <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] sm:inline-block">
+        <kbd className="hidden shrink-0 rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] sm:inline-block">
           ⌘K
         </kbd>
       </Button>

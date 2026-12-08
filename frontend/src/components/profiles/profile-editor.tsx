@@ -3,11 +3,9 @@
 import * as React from "react"
 import Link from "next/link"
 import {
-  CheckIcon,
   ExternalLinkIcon,
   FolderGit2Icon,
   PlusIcon,
-  SearchIcon,
   ShieldIcon,
   Trash2Icon,
 } from "lucide-react"
@@ -24,6 +22,10 @@ import {
   updateVisibilityAction,
 } from "@/actions/profile"
 import { AvatarUpload } from "@/components/profiles/avatar-upload"
+import {
+  CategorizedInterestPicker,
+  CategorizedSkillPicker,
+} from "@/components/profiles/categorized-picker"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -60,11 +62,6 @@ import {
   FieldSet,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group"
 import {
   Select,
   SelectContent,
@@ -136,7 +133,6 @@ export function ProfileEditor({
   const [savingInfo, setSavingInfo] = React.useState(false)
 
   // Skills & interests state
-  const [skillSearch, setSkillSearch] = React.useState("")
   const [bucket, setBucket] = React.useState<"teach" | "has" | "learn">("teach")
   const [hasIds, setHasIds] = React.useState<string[]>(initialSkills.has)
   const [teachIds, setTeachIds] = React.useState<string[]>(initialSkills.teach)
@@ -171,14 +167,6 @@ export function ProfileEditor({
   const experiences = Array.isArray(profile.experience)
     ? (profile.experience as AchievementItem[])
     : []
-
-  const filteredSkills = React.useMemo(() => {
-    const q = skillSearch.trim().toLowerCase()
-    if (!q) return skillsCatalog
-    return skillsCatalog.filter(
-      (s) => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
-    )
-  }, [skillsCatalog, skillSearch])
 
   async function handleSaveInfo(e: React.FormEvent) {
     e.preventDefault()
@@ -594,64 +582,29 @@ export function ProfileEditor({
                 </Button>
               </div>
 
-              <InputGroup>
-                <InputGroupAddon>
-                  <SearchIcon />
-                </InputGroupAddon>
-                <InputGroupInput
-                  placeholder="Search skills..."
-                  value={skillSearch}
-                  onChange={(e) => setSkillSearch(e.target.value)}
-                />
-              </InputGroup>
-
-              <div className="flex max-h-60 flex-wrap gap-2 overflow-y-auto rounded-lg border p-3">
-                {filteredSkills.map((skill) => {
-                  const activeList =
-                    bucket === "teach" ? teachIds : bucket === "has" ? hasIds : learnIds
-                  const active = activeList.includes(skill.id)
-                  return (
-                    <Button
-                      key={skill.id}
-                      type="button"
-                      size="xs"
-                      variant={active ? "default" : "outline"}
-                      onClick={() => toggleSkill(skill.id)}
-                    >
-                      {active && <CheckIcon data-icon="inline-start" />}
-                      {skill.name}
-                    </Button>
-                  )
-                })}
-              </div>
+              <CategorizedSkillPicker
+                skills={skillsCatalog}
+                selectedKeys={
+                  bucket === "teach" ? teachIds : bucket === "has" ? hasIds : learnIds
+                }
+                onToggle={toggleSkill}
+              />
 
               <Separator />
 
               <FieldSet>
                 <FieldLegend variant="label">Interests &amp; Areas to Explore</FieldLegend>
-                <div className="flex flex-wrap gap-2">
-                  {interestsCatalog.map((interest) => {
-                    const active = interestIds.includes(interest.id)
-                    return (
-                      <Button
-                        key={interest.id}
-                        type="button"
-                        size="xs"
-                        variant={active ? "default" : "outline"}
-                        onClick={() =>
-                          setInterestIds((prev) =>
-                            prev.includes(interest.id)
-                              ? prev.filter((id) => id !== interest.id)
-                              : [...prev, interest.id]
-                          )
-                        }
-                      >
-                        {active && <CheckIcon data-icon="inline-start" />}
-                        {interest.name}
-                      </Button>
+                <CategorizedInterestPicker
+                  interests={interestsCatalog}
+                  selectedIds={interestIds}
+                  onToggle={(id) =>
+                    setInterestIds((prev) =>
+                      prev.includes(id)
+                        ? prev.filter((item) => item !== id)
+                        : [...prev, id]
                     )
-                  })}
-                </div>
+                  }
+                />
               </FieldSet>
             </CardContent>
             <CardFooter>

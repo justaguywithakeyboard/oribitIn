@@ -134,18 +134,22 @@ export function NotificationsList({
               )}
               onClick={() => handleOpen(n)}
             >
-              <CardContent className="flex items-start justify-between gap-3 p-4">
+              <CardContent className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium">{n.title}</span>
-                    {!n.is_read && <Badge>New</Badge>}
+                    <span className="text-sm font-medium wrap-break-word">{n.title}</span>
+                    {!n.is_read && <Badge className="shrink-0 whitespace-nowrap">New</Badge>}
                   </div>
-                  {n.body && <p className="text-xs text-muted-foreground">{n.body}</p>}
+                  {n.body && (
+                    <p className="text-xs text-muted-foreground wrap-break-word">{n.body}</p>
+                  )}
                   <span className="text-[11px] text-muted-foreground">
                     {new Date(n.created_at).toLocaleString("en-IN")}
                   </span>
                 </div>
-                <Badge variant="outline">{n.type.replace(/_/g, " ")}</Badge>
+                <Badge variant="outline" className="shrink-0 whitespace-nowrap">
+                  {n.type.replace(/_/g, " ")}
+                </Badge>
               </CardContent>
             </Card>
           ))}

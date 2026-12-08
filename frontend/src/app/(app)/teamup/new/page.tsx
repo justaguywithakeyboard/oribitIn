@@ -18,7 +18,7 @@ async function NewTeamContent() {
   const supabase = await createClient()
   const { data: skillsCatalog } = await supabase
     .from("skills_catalog")
-    .select("name")
+    .select("id, name, category")
     .order("name")
 
   return (
@@ -29,7 +29,7 @@ async function NewTeamContent() {
           Back to TeamUp
         </Button>
       </div>
-      <CreateTeamForm skillNames={(skillsCatalog ?? []).map((s) => s.name)} />
+      <CreateTeamForm skills={skillsCatalog ?? []} />
     </div>
   )
 }

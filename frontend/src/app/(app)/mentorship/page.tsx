@@ -227,7 +227,7 @@ async function MentorshipContent({
           <TabsTrigger value="requests">
             Requests
             {pendingIncomingCount > 0 && (
-              <Badge variant="default" className="ml-1.5 px-1.5 py-0 text-[10px]">
+              <Badge variant="default" className="ml-1.5 shrink-0 whitespace-nowrap px-1.5 py-0 text-[10px]">
                 {pendingIncomingCount}
               </Badge>
             )}

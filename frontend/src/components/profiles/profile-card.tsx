@@ -35,14 +35,14 @@ export function ProfileCard({ profile, reasons, actionSlot }: ProfileCardProps) 
           <AvatarFallback>{getInitials(profile.full_name)}</AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <CardTitle className="truncate text-base">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <CardTitle className="max-w-full truncate text-base">
               <Link href={`/u/${profile.username}`} className="hover:underline">
                 {profile.full_name}
               </Link>
             </CardTitle>
             {profile.is_mentor && (
-              <Badge variant="default" className="gap-1">
+              <Badge variant="default" className="shrink-0 gap-1 whitespace-nowrap">
                 <GraduationCapIcon className="size-3" />
                 Mentor
               </Badge>

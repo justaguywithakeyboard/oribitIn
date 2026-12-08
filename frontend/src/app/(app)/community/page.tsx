@@ -124,12 +124,12 @@ async function CommunityContent({
                   <Badge variant="secondary">{post.category.replace(/_/g, " ")}</Badge>
                 </div>
 
-                <CardTitle className="text-lg">
+                <CardTitle className="text-lg wrap-break-word">
                   <Link href={`/community/${post.id}`} className="hover:underline">
                     {post.title}
                   </Link>
                 </CardTitle>
-                <CardDescription className="line-clamp-3 whitespace-pre-wrap">
+                <CardDescription className="line-clamp-3 whitespace-pre-wrap wrap-break-word">
                   {post.body}
                 </CardDescription>
               </CardHeader>

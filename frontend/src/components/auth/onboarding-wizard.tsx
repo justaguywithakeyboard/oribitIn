@@ -1,10 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, SearchIcon, SparklesIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, SparklesIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { completeOnboardingAction } from "@/actions/onboarding"
+import {
+  CategorizedInterestPicker,
+  CategorizedSkillPicker,
+} from "@/components/profiles/categorized-picker"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -25,11 +29,6 @@ import {
   FieldLegend,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group"
 import {
   Select,
   SelectContent,
@@ -86,7 +85,6 @@ export function OnboardingWizard({
   const [semester, setSemester] = React.useState("1")
 
   // Step 2: Skills (Has / Teach / Learn)
-  const [skillQuery, setSkillQuery] = React.useState("")
   const [activeBucket, setActiveBucket] = React.useState<"has" | "teach" | "learn">("learn")
   const [hasSkillIds, setHasSkillIds] = React.useState<string[]>([])
   const [teachSkillIds, setTeachSkillIds] = React.useState<string[]>([])
@@ -101,14 +99,6 @@ export function OnboardingWizard({
   const [githubUrl, setGithubUrl] = React.useState(initialProfile.github_url ?? "")
   const [linkedinUrl, setLinkedinUrl] = React.useState("")
 
-  const filteredSkills = React.useMemo(() => {
-    const q = skillQuery.trim().toLowerCase()
-    if (!q) return skills
-    return skills.filter(
-      (s) => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
-    )
-  }, [skills, skillQuery])
-
   function toggleSkill(skillId: string, bucket: "has" | "teach" | "learn") {
     const updater = (prev: string[]) =>
       prev.includes(skillId) ? prev.filter((id) => id !== skillId) : [...prev, skillId]
@@ -118,11 +108,12 @@ export function OnboardingWizard({
     if (bucket === "learn") setLearnSkillIds(updater)
   }
 
-  function isSelectedInActiveBucket(skillId: string) {
-    if (activeBucket === "has") return hasSkillIds.includes(skillId)
-    if (activeBucket === "teach") return teachSkillIds.includes(skillId)
-    return learnSkillIds.includes(skillId)
-  }
+  const activeSkillIds =
+    activeBucket === "has"
+      ? hasSkillIds
+      : activeBucket === "teach"
+        ? teachSkillIds
+        : learnSkillIds
 
   function toggleInterest(id: string) {
     setSelectedInterestIds((prev) =>
@@ -356,34 +347,11 @@ export function OnboardingWizard({
               </Button>
             </div>
 
-            <InputGroup>
-              <InputGroupAddon>
-                <SearchIcon />
-              </InputGroupAddon>
-              <InputGroupInput
-                placeholder="Filter skills (e.g. Next.js, C++, Verilog, SolidWorks)..."
-                value={skillQuery}
-                onChange={(e) => setSkillQuery(e.target.value)}
-              />
-            </InputGroup>
-
-            <div className="flex max-h-64 flex-wrap gap-2 overflow-y-auto rounded-lg border p-3">
-              {filteredSkills.map((skill) => {
-                const selected = isSelectedInActiveBucket(skill.id)
-                return (
-                  <Button
-                    key={skill.id}
-                    type="button"
-                    size="xs"
-                    variant={selected ? "default" : "outline"}
-                    onClick={() => toggleSkill(skill.id, activeBucket)}
-                  >
-                    {selected && <CheckIcon data-icon="inline-start" />}
-                    {skill.name}
-                  </Button>
-                )
-              })}
-            </div>
+            <CategorizedSkillPicker
+              skills={skills}
+              selectedKeys={activeSkillIds}
+              onToggle={(skillId) => toggleSkill(skillId, activeBucket)}
+            />
 
             <Alert>
               <SparklesIcon />
@@ -402,23 +370,11 @@ export function OnboardingWizard({
             <FieldSet>
               <FieldLegend variant="label">Interests &amp; Communities</FieldLegend>
               <FieldDescription>Select topics you want to explore at PESCE.</FieldDescription>
-              <div className="flex flex-wrap gap-2">
-                {interests.map((interest) => {
-                  const selected = selectedInterestIds.includes(interest.id)
-                  return (
-                    <Button
-                      key={interest.id}
-                      type="button"
-                      size="xs"
-                      variant={selected ? "default" : "outline"}
-                      onClick={() => toggleInterest(interest.id)}
-                    >
-                      {selected && <CheckIcon data-icon="inline-start" />}
-                      {interest.name}
-                    </Button>
-                  )
-                })}
-              </div>
+              <CategorizedInterestPicker
+                interests={interests}
+                selectedIds={selectedInterestIds}
+                onToggle={toggleInterest}
+              />
             </FieldSet>
 
             <Field orientation="horizontal" className="justify-between rounded-lg border p-3">

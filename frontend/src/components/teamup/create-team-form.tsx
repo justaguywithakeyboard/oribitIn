@@ -1,10 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { PlusIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 
 import { createTeamAction } from "@/actions/teamup"
+import {
+  CategorizedSkillPicker,
+  type SkillCatalogItem,
+} from "@/components/profiles/categorized-picker"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -37,7 +41,7 @@ import type { TeamCategory } from "@/types/database"
 
 const categoryItems = TEAM_CATEGORIES.map((c) => ({ value: c.value, label: c.label }))
 
-export function CreateTeamForm({ skillNames }: { skillNames: string[] }) {
+export function CreateTeamForm({ skills }: { skills: SkillCatalogItem[] }) {
   const [title, setTitle] = React.useState("")
   const [category, setCategory] = React.useState<TeamCategory>("hackathon")
   const [description, setDescription] = React.useState("")
@@ -154,23 +158,13 @@ export function CreateTeamForm({ skillNames }: { skillNames: string[] }) {
 
             <Field>
               <FieldLabel>Required Skills ({requiredSkills.length} selected)</FieldLabel>
-              <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto rounded-lg border p-3">
-                {skillNames.map((skill) => {
-                  const active = requiredSkills.includes(skill)
-                  return (
-                    <Button
-                      key={skill}
-                      type="button"
-                      size="xs"
-                      variant={active ? "default" : "outline"}
-                      onClick={() => toggleSkill(skill)}
-                    >
-                      {active && <CheckIcon data-icon="inline-start" />}
-                      {skill}
-                    </Button>
-                  )
-                })}
-              </div>
+              <CategorizedSkillPicker
+                skills={skills}
+                selectedKeys={requiredSkills}
+                keyBy="name"
+                onToggle={toggleSkill}
+                maxHeightClass="max-h-60"
+              />
             </Field>
 
             <Field>

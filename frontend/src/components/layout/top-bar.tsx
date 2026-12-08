@@ -24,13 +24,13 @@ export function TopBar({ profile, unreadNotifications }: TopBarProps) {
 
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur-sm">
-      <div className="flex flex-1 items-center gap-3">
-        <SidebarTrigger />
-        <Separator orientation="vertical" className="h-5" />
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <SidebarTrigger className="shrink-0" />
+        <Separator orientation="vertical" className="h-5 shrink-0" />
         <CommandPalette />
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <Button
           type="button"
           variant="ghost"
@@ -51,7 +51,7 @@ export function TopBar({ profile, unreadNotifications }: TopBarProps) {
         >
           <BellIcon data-icon="inline-start" />
           {unreadNotifications > 0 && (
-            <Badge variant="default" className="px-1.5 py-0 text-[10px]">
+            <Badge variant="default" className="shrink-0 whitespace-nowrap px-1.5 py-0 text-[10px]">
               {unreadNotifications > 99 ? "99+" : unreadNotifications}
             </Badge>
           )}

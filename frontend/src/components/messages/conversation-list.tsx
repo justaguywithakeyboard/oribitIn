@@ -64,7 +64,7 @@ export function ConversationList({
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm font-medium">{conv.title}</span>
                 {conv.unread_count > 0 && (
-                  <Badge variant="default" className="px-1.5 py-0 text-[10px]">
+                  <Badge variant="default" className="shrink-0 whitespace-nowrap px-1.5 py-0 text-[10px]">
                     {conv.unread_count}
                   </Badge>
                 )}

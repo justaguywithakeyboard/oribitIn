@@ -225,7 +225,9 @@ export function CommentThread({
           </CardHeader>
 
           <CardContent className="flex flex-col gap-3">
-            <p className="whitespace-pre-wrap text-sm leading-relaxed">{comment.body}</p>
+            <p className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed">
+              {comment.body}
+            </p>
 
             <div className="flex items-center gap-2">
               <VoteButton

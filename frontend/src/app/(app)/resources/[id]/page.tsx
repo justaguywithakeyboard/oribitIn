@@ -141,7 +141,7 @@ async function ResourceDetailContent({
           {resource.content_markdown && (
             <>
               <Separator />
-              <div className="whitespace-pre-wrap rounded-xl border bg-muted/30 p-5 text-sm leading-relaxed">
+              <div className="whitespace-pre-wrap wrap-break-word rounded-xl border bg-muted/30 p-5 text-sm leading-relaxed">
                 {resource.content_markdown}
               </div>
             </>

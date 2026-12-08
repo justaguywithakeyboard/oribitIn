@@ -317,6 +317,7 @@ export function ChatThread({
           <Button
             variant="outline"
             size="xs"
+            className="shrink-0"
             render={<Link href={`/teamup/${teamId}`} />}
             nativeButton={false}
           >
@@ -425,10 +426,11 @@ export function ChatThread({
         {pendingAttachments.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {pendingAttachments.map((att) => (
-              <Badge key={att.path} variant="secondary" className="gap-1">
-                {att.name}
+              <Badge key={att.path} variant="secondary" className="max-w-full gap-1">
+                <span className="min-w-0 truncate">{att.name}</span>
                 <button
                   type="button"
+                  className="shrink-0"
                   aria-label="Remove attachment"
                   onClick={() =>
                     setPendingAttachments((prev) => prev.filter((a) => a.path !== att.path))

@@ -116,7 +116,7 @@ async function CommunityPostDetailContent({
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed">{post.body}</p>
+          <p className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed">{post.body}</p>
           {post.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {post.tags.map((tag) => (
