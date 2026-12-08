@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
+import { RealtimeUnreadListener } from "@/components/layout/realtime-unread-listener"
 import { TopBar } from "@/components/layout/top-bar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -57,6 +58,7 @@ async function AuthenticatedAppShell({ children }: { children: React.ReactNode }
 
   return (
     <SidebarProvider>
+      <RealtimeUnreadListener userId={userId} />
       <AppSidebar
         profile={profile}
         unreadMessages={unreadMessages}
